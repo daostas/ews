@@ -1,4 +1,4 @@
-github.com/daostas/slogger v1.0.3 h1:8ATxo4ob0rQ4pqumGA8FIzvxet1kIxcQn2Jv/yoGijc=
-github.com/daostas/slogger v1.0.3/go.mod h1:6qZe5hAASg8iB/n31CCJ+oyaJ54V0BW86SmDeXnLvMg=
+github.com/vadimi/go-http-ntlm/v2 v2.5.0 h1:sddEWZumD7GoeNkfFZyZq01pq6CB4U6L73EBw3X7vTU=
 github.com/vadimi/go-http-ntlm/v2 v2.5.0/go.mod h1:KduY1xBqaL8Q2Rh/erMvRQHKoj3VAT9GNYxe9EH+rOo=
+github.com/vadimi/go-ntlm v1.2.1 h1:y2xZf/a5+BJlYNJIIulP1q8F438H9bU7aGcYE53vghQ=
 github.com/vadimi/go-ntlm v1.2.1/go.mod h1:hPTY60eLSKGj9oUJAB+kZiLs2Cg5eKdH60aLczM9rMg=

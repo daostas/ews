@@ -1,14 +1,12 @@
-package methods
+package ews
 
 import (
 	"fmt"
-
-	"github.com/daostas/ews/types"
 )
 
 type GetUserAvailabilityReq struct {
-	types.RequestEnvelope
-	Header types.RequestHeader            `xml:"soap:Header"`
+	RequestEnvelope
+	Header RequestHeader                  `xml:"soap:Header"`
 	Body   GetUserAvailabilityRequestBody `xml:"soap:Body"`
 }
 
@@ -17,18 +15,18 @@ type GetUserAvailabilityRequestBody struct {
 }
 
 type GetUserAvailabilityRequest struct {
-	MailboxDataArray    types.MailboxDataArray    `xml:"m:MailboxDataArray"`
-	FreeBusyViewOptions types.FreeBusyViewOptions `xml:"t:FreeBusyViewOptions"`
+	MailboxDataArray    MailboxDataArray    `xml:"m:MailboxDataArray"`
+	FreeBusyViewOptions FreeBusyViewOptions `xml:"t:FreeBusyViewOptions"`
 }
 
-func (s Server) newGetUserAvailabilityReq(mails []string, timeWindow types.TimeWindow) GetUserAvailabilityReq {
-	var mailBoxes []types.MailboxData
+func (s Server) newGetUserAvailabilityReq(mails []string, timeWindow TimeWindow) GetUserAvailabilityReq {
+	var mailBoxes []MailboxData
 	for _, v := range mails {
-		mailBoxes = append(mailBoxes, types.MailboxData{
-			Email: types.Email{
+		mailBoxes = append(mailBoxes, MailboxData{
+			Email: Email{
 				Address: v,
 			},
-			AttendeeType:     types.AttendeeTypeRequired,
+			AttendeeType:     AttendeeTypeRequired,
 			ExcludeConflicts: false,
 		})
 	}
@@ -38,10 +36,10 @@ func (s Server) newGetUserAvailabilityReq(mails []string, timeWindow types.TimeW
 		Header:          *s.conf.DefaultHeader,
 		Body: GetUserAvailabilityRequestBody{
 			GetUserAvailabilityRequest: GetUserAvailabilityRequest{
-				MailboxDataArray: types.MailboxDataArray{
+				MailboxDataArray: MailboxDataArray{
 					MailboxData: mailBoxes,
 				},
-				FreeBusyViewOptions: types.FreeBusyViewOptions{
+				FreeBusyViewOptions: FreeBusyViewOptions{
 					TimeWindow:                      timeWindow,
 					MergedFreeBusyIntervalInMinutes: 30,
 					RequestedView:                   "Detailed",
@@ -52,23 +50,23 @@ func (s Server) newGetUserAvailabilityReq(mails []string, timeWindow types.TimeW
 }
 
 type GetUserAvailabilityRes struct {
-	types.ResponseEnvelope
-	Header types.ResponseHeader            `xml:"Header"`
+	ResponseEnvelope
+	Header ResponseHeader                  `xml:"Header"`
 	Body   GetUserAvailabilityResponseBody `xml:"Body"`
 }
 
 type GetUserAvailabilityResponseBody struct {
-	Fault                       *types.Fault                `xml:"Fault,omitempty"`
+	Fault                       *Fault                      `xml:"Fault,omitempty"`
 	GetUserAvailabilityResponse GetUserAvailabilityResponse `xml:"GetUserAvailabilityResponse"`
 }
 
 type GetUserAvailabilityResponse struct {
-	FreeBusyResponseArray types.FreeBusyResponseArray `xml:"FreeBusyResponseArray>FreeBusyResponse"`
+	FreeBusyResponseArray FreeBusyResponseArray `xml:"FreeBusyResponseArray>FreeBusyResponse"`
 }
 
-func (s Server) GetUserAvailability(mails []string, startTime, endTime string, ignoreErrorsInArray ...bool) (out types.FreeBusyResponseArray, err error) {
+func (s Server) GetUserAvailability(mails []string, startTime, endTime string, ignoreErrorsInArray ...bool) (out FreeBusyResponseArray, err error) {
 	var res GetUserAvailabilityRes
-	err = s.Call("GetUserAvailability", s.newGetUserAvailabilityReq(mails, types.TimeWindow{StartTime: startTime, EndTime: endTime}), &res)
+	err = s.Call("GetUserAvailability", s.newGetUserAvailabilityReq(mails, TimeWindow{StartTime: startTime, EndTime: endTime}), &res)
 	if err != nil {
 		return
 	} else {

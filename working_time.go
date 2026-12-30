@@ -1,4 +1,4 @@
-package types
+package ews
 
 type WorkingHours struct {
 	TimeZone           TimeZone        `xml:"TimeZone"`

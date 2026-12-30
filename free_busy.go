@@ -1,4 +1,4 @@
-package types
+package ews
 
 type FreeBusyResponse struct {
 	ResponseMessage ResponseMessage `xml:"ResponseMessage"`

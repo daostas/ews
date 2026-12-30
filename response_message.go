@@ -1,4 +1,4 @@
-package types
+package ews
 
 type ResponseMessage struct {
 	ResponseClass      string     `xml:"ResponseClass,attr"`
@@ -10,8 +10,4 @@ type ResponseMessage struct {
 
 type MessageXml struct {
 	FieldURI FieldURI `xml:"FieldURI,omitempty"`
-}
-
-type FieldURI struct {
-	FieldURI string `xml:"FieldURI,attr"`
 }

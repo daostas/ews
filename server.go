@@ -1,4 +1,4 @@
-package methods
+package ews
 
 import (
 	"bytes"
@@ -8,23 +8,52 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
+	"time"
 
-	"github.com/daostas/ews/config"
-	"github.com/daostas/ews/types"
 	httpntlm "github.com/vadimi/go-http-ntlm/v2"
 )
 
-type Server struct {
-	conf config.EWSConfig
+const defaultTimeout = 30 * time.Second
+
+// HTTPError - сервер ответил не 200 и не прислал SOAP Fault (401, 403, 502 и т.п.)
+type HTTPError struct {
+	Action     string
+	StatusCode int
+	Body       string
 }
 
-func NewServer(conf config.EWSConfig) (s Server) {
+func (e *HTTPError) Error() string {
+	return strings.TrimSpace(fmt.Sprintf("ews %s: HTTP %d %s %s", e.Action, e.StatusCode, http.StatusText(e.StatusCode), e.Body))
+}
+
+func isSoapFault(body []byte) bool {
+	var envelope struct {
+		Fault *struct{} `xml:"Body>Fault"`
+	}
+	return xml.Unmarshal(body, &envelope) == nil && envelope.Fault != nil
+}
+
+func shorten(body []byte) string {
+	const limit = 500
+	text := []rune(strings.TrimSpace(string(body)))
+	if len(text) > limit {
+		return string(text[:limit]) + "..."
+	}
+	return string(text)
+}
+
+type Server struct {
+	conf Config
+}
+
+func NewServer(conf Config) (s Server) {
 	if conf.DefaultHeader == nil {
-		conf.DefaultHeader = &types.DefaultRequestHeader
+		conf.DefaultHeader = &DefaultRequestHeader
 	}
 
 	if conf.DefaultEnvelope == nil {
-		conf.DefaultEnvelope = &types.DefaultRequestEnvelope
+		conf.DefaultEnvelope = &DefaultRequestEnvelope
 	}
 
 	s.conf = conf
@@ -42,6 +71,9 @@ func (s Server) GetConfigDisplayName() string {
 func (s Server) Call(soapAction string, request interface{}, response interface{}) error {
 
 	xmlRequest, err := xml.Marshal(request)
+	if err != nil {
+		return fmt.Errorf("ews %s: marshal request: %w", soapAction, err)
+	}
 	if s.conf.EnableTraces {
 		fmt.Println(string(xmlRequest))
 	}
@@ -63,14 +95,18 @@ func (s Server) Call(soapAction string, request interface{}, response interface{
 		if err != nil {
 			return err
 		}
-		s.conf.Password = string(pass)
 	} else {
 		pass = []byte(s.conf.Password)
 	}
 
-	client := http.Client{}
+	timeout := defaultTimeout
+	if s.conf.TimeoutSeconds > 0 {
+		timeout = time.Duration(s.conf.TimeoutSeconds) * time.Second
+	}
+
+	client := http.Client{Timeout: timeout}
 	switch s.conf.AuthorizationType {
-	case config.NTML:
+	case NTML:
 		client.Transport = &httpntlm.NtlmTransport{
 			Domain:   "",
 			User:     s.conf.Login,
@@ -79,7 +115,7 @@ func (s Server) Call(soapAction string, request interface{}, response interface{
 				TLSClientConfig: &tls.Config{},
 			},
 		}
-	case config.BasicAuth:
+	case BasicAuth:
 		req.SetBasicAuth(s.conf.Login, string(pass))
 	}
 
@@ -98,9 +134,13 @@ func (s Server) Call(soapAction string, request interface{}, response interface{
 		fmt.Println(string(body))
 	}
 
+	if resp.StatusCode != http.StatusOK && !isSoapFault(body) {
+		return &HTTPError{Action: soapAction, StatusCode: resp.StatusCode, Body: shorten(body)}
+	}
+
 	err = xml.Unmarshal(body, &response)
 	if err != nil {
-		return err
+		return fmt.Errorf("ews %s: parse response: %w", soapAction, err)
 	}
 
 	return nil

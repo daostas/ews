@@ -1,4 +1,4 @@
-package types
+package ews
 
 import "encoding/xml"
 

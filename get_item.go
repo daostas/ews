@@ -1,33 +1,31 @@
-package methods
+package ews
 
 import (
 	"fmt"
-
-	"github.com/daostas/ews/types"
 )
 
 type GetItemReq struct {
-	types.RequestEnvelope
+	RequestEnvelope
 
-	Header types.RequestHeader `xml:"soap:Header"`
-	Body   GetItemRequestBody  `xml:"soap:Body"`
+	Header RequestHeader      `xml:"soap:Header"`
+	Body   GetItemRequestBody `xml:"soap:Body"`
 }
 type GetItemRequestBody struct {
 	GetItem GetItemRequest `xml:"m:GetItem"`
 }
 
 type GetItemRequest struct {
-	ItemShape types.ItemShape `xml:"m:ItemShape"`
-	ItemIds   types.ItemIds   `xml:"m:ItemIds"`
+	ItemShape ItemShape `xml:"m:ItemShape"`
+	ItemIds   ItemIds   `xml:"m:ItemIds"`
 }
 type GetItemRes struct {
-	types.ResponseEnvelope `xml:"Envelope"`
-	Header                 types.ResponseHeader `xml:"Header"`
-	Body                   GetItemResponseBody  `xml:"Body"`
+	ResponseEnvelope `xml:"Envelope"`
+	Header           ResponseHeader      `xml:"Header"`
+	Body             GetItemResponseBody `xml:"Body"`
 }
 
 type GetItemResponseBody struct {
-	Fault           *types.Fault    `xml:"Fault,omitempty"`
+	Fault           *Fault          `xml:"Fault,omitempty"`
 	GetItemResponse GetItemResponse `xml:"GetItemResponse"`
 }
 
@@ -40,8 +38,8 @@ type GetItemResponseResponseMessages struct {
 }
 
 type GetItemResponseMessage struct {
-	types.ResponseMessage
-	Items types.Items `xml:"Items"`
+	ResponseMessage
+	Items Items `xml:"Items"`
 }
 
 func (s Server) newGetItemReq(itemId string) GetItemReq {
@@ -50,11 +48,11 @@ func (s Server) newGetItemReq(itemId string) GetItemReq {
 		Header:          *s.conf.DefaultHeader,
 		Body: GetItemRequestBody{
 			GetItem: GetItemRequest{
-				ItemShape: types.ItemShape{
+				ItemShape: ItemShape{
 					BaseShape: "AllProperties",
 				},
-				ItemIds: types.ItemIds{
-					ItemId: types.ItemId{
+				ItemIds: ItemIds{
+					ItemId: ItemId{
 						Id: itemId,
 					},
 				},

@@ -1,16 +1,14 @@
-package methods
+package ews
 
 import (
 	"fmt"
-
-	"github.com/daostas/ews/types"
 )
 
 type DeleteItemReq struct {
-	types.RequestEnvelope
+	RequestEnvelope
 
-	Header types.RequestHeader `xml:"soap:Header"`
-	Body   DeleteItemBody      `xml:"soap:Body"`
+	Header RequestHeader  `xml:"soap:Header"`
+	Body   DeleteItemBody `xml:"soap:Body"`
 }
 
 type DeleteItemBody struct {
@@ -18,9 +16,9 @@ type DeleteItemBody struct {
 }
 
 type DeleteItemRequest struct {
-	DeleteType               DeleteType    `xml:"DeleteType,attr"`
-	SendMeetingCancellations string        `xml:"SendMeetingCancellations,attr"`
-	ItemIds                  types.ItemIds `xml:"m:ItemIds"`
+	DeleteType               DeleteType `xml:"DeleteType,attr"`
+	SendMeetingCancellations string     `xml:"SendMeetingCancellations,attr"`
+	ItemIds                  ItemIds    `xml:"m:ItemIds"`
 }
 
 type DeleteType string
@@ -37,12 +35,12 @@ const (
 )
 
 type DeleteItemRes struct {
-	types.ResponseEnvelope
-	Header types.ResponseHeader `xml:"Header"`
-	Body   DeleteItemResBody    `xml:"Body"`
+	ResponseEnvelope
+	Header ResponseHeader    `xml:"Header"`
+	Body   DeleteItemResBody `xml:"Body"`
 }
 type DeleteItemResBody struct {
-	Fault              *types.Fault       `xml:"Fault,omitempty"`
+	Fault              *Fault             `xml:"Fault,omitempty"`
 	DeleteItemResponse DeleteItemResponse `xml:"DeleteItemResponse"`
 }
 
@@ -55,7 +53,7 @@ type DeleteItemResponseMessages struct {
 }
 
 type DeleteItemResponseMessage struct {
-	types.ResponseMessage
+	ResponseMessage
 }
 
 func (s Server) newDeleteItemReq(id, changeKey string, deleteMode DeleteType) DeleteItemReq {
@@ -66,8 +64,8 @@ func (s Server) newDeleteItemReq(id, changeKey string, deleteMode DeleteType) De
 			DeleteItem: DeleteItemRequest{
 				DeleteType:               deleteMode,
 				SendMeetingCancellations: "SendToAllAndSaveCopy",
-				ItemIds: types.ItemIds{
-					ItemId: types.ItemId{
+				ItemIds: ItemIds{
+					ItemId: ItemId{
 						Id:        id,
 						ChangeKey: changeKey,
 					},

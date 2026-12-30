@@ -1,13 +1,12 @@
-package methods
+package ews
 
 import (
 	"fmt"
-	"github.com/daostas/ews/types"
 )
 
 type Appointment struct {
 	s                *Server
-	ItemId           types.ItemId
+	ItemId           ItemId
 	Subject          string
 	Start            string
 	End              string
@@ -15,7 +14,7 @@ type Appointment struct {
 	Body             string
 	RequiredAttendee []string
 	OptionalAttendee []string
-	Details          types.CalendarItem
+	Details          CalendarItem
 }
 
 func (s Server) NewAppointment(app Appointment) *Appointment {

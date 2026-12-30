@@ -1,15 +1,13 @@
-package methods
+package ews
 
 import (
 	"fmt"
-
-	"github.com/daostas/ews/types"
 )
 
 type CreateItemReq struct {
-	types.RequestEnvelope
+	RequestEnvelope
 
-	Header types.RequestHeader   `xml:"soap:Header"`
+	Header RequestHeader         `xml:"soap:Header"`
 	Body   CreateItemRequestBody `xml:"soap:Body"`
 }
 type CreateItemRequestBody struct {
@@ -29,7 +27,7 @@ type CreateItemItems struct {
 
 type Message struct {
 	Subject      string                     `xml:"t:Subject"`
-	Body         types.BodyContent          `xml:"t:Body"`
+	Body         BodyContent                `xml:"t:Body"`
 	Importance   Importance                 `xml:"t:Importance"`
 	ToRecipients []CreateItemMailboxWrapper `xml:"t:ToRecipients>t:Mailbox"`
 	From         *CreateItemMailboxWrapper  `xml:"t:From>t:Mailbox,omitempty"`
@@ -51,7 +49,7 @@ type CreateItemCalendarItem struct {
 	Start             string              `xml:"t:Start"`
 	End               string              `xml:"t:End"`
 	Location          string              `xml:"t:Location"`
-	Body              types.BodyContent   `xml:"t:Body,omitempty"`
+	Body              BodyContent         `xml:"t:Body,omitempty"`
 	RequiredAttendees CreateItemAttendees `xml:"t:RequiredAttendees,omitempty"`
 	OptionalAttendees CreateItemAttendees `xml:"t:OptionalAttendees,omitempty"`
 }
@@ -73,12 +71,12 @@ type CreateItemMailbox struct {
 	MailboxType  string `xml:"t:MailboxType,omitempty"`
 }
 type CreateItemRes struct {
-	types.ResponseEnvelope
-	Header types.ResponseHeader   `xml:"Header"`
+	ResponseEnvelope
+	Header ResponseHeader         `xml:"Header"`
 	Body   CreateItemResponseBody `xml:"Body"`
 }
 type CreateItemResponseBody struct {
-	Fault              *types.Fault       `xml:"Fault,omitempty"`
+	Fault              *Fault             `xml:"Fault,omitempty"`
 	CreateItemResponse CreateItemResponse `xml:"CreateItemResponse"`
 }
 
@@ -91,8 +89,8 @@ type CreateItemResponseMessages struct {
 }
 
 type CreateItemResponseMessage struct {
-	types.ResponseMessage
-	Items types.Items `xml:"Items"`
+	ResponseMessage
+	Items Items `xml:"Items"`
 }
 
 func (s Server) newCreateCalendarItemReq(subject, start, end, location, body string, requiredAttendeeAddresses, optionalAttendeeAddresses []string) CreateItemReq {
@@ -134,7 +132,7 @@ func (s Server) newCreateCalendarItemReq(subject, start, end, location, body str
 						Start:    start,
 						End:      end,
 						Location: location,
-						Body: types.BodyContent{
+						Body: BodyContent{
 							BodyType:    "HTML",
 							IsTruncated: false,
 							Content:     body,
@@ -166,7 +164,7 @@ func (s Server) newCreateMessageItemReq(subject, body string, recipients []strin
 				Items: CreateItemItems{
 					Message: &Message{
 						Subject: subject,
-						Body: types.BodyContent{
+						Body: BodyContent{
 							BodyType:    "HTML",
 							IsTruncated: false,
 							Content:     body,

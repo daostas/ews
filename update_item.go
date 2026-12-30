@@ -1,15 +1,13 @@
-package methods
+package ews
 
 import (
 	"fmt"
-
-	"github.com/daostas/ews/types"
 )
 
 type UpdateItemReq struct {
-	types.RequestEnvelope
+	RequestEnvelope
 
-	Header types.RequestHeader   `xml:"soap:Header"`
+	Header RequestHeader         `xml:"soap:Header"`
 	Body   UpdateItemRequestBody `xml:"soap:Body"`
 }
 
@@ -42,7 +40,7 @@ type UpdateItemRequestItemChanges struct {
 }
 
 type UpdateItemRequestItemChange struct {
-	ItemId  types.ItemId             `xml:"t:ItemId"`
+	ItemId  ItemId                   `xml:"t:ItemId"`
 	Updates UpdateItemRequestUpdates `xml:"t:Updates"`
 }
 
@@ -69,7 +67,7 @@ type UpdateItemRequestCalendarItem struct {
 	Start             string               `xml:"t:Start,omitempty"`
 	End               string               `xml:"t:End,omitempty"`
 	Location          string               `xml:"t:Location,omitempty"`
-	Body              *types.BodyContent   `xml:"t:Body,omitempty"`
+	Body              *BodyContent         `xml:"t:Body,omitempty"`
 	RequiredAttendees *UpdateItemAttendees `xml:"t:RequiredAttendees,omitempty"`
 	OptionalAttendees *UpdateItemAttendees `xml:"t:OptionalAttendees,omitempty"`
 }
@@ -90,13 +88,13 @@ type UpdateItemMailbox struct {
 	MailboxType  string `xml:"t:MailboxType,omitempty"`
 }
 type UpdateItemRes struct {
-	types.ResponseEnvelope
-	Header types.ResponseHeader   `xml:"Header"`
+	ResponseEnvelope
+	Header ResponseHeader         `xml:"Header"`
 	Body   UpdateItemResponseBody `xml:"Body"`
 }
 
 type UpdateItemResponseBody struct {
-	Fault              *types.Fault       `xml:"Fault,omitempty"`
+	Fault              *Fault             `xml:"Fault,omitempty"`
 	UpdateItemResponse UpdateItemResponse `xml:"UpdateItemResponse"`
 }
 
@@ -109,8 +107,8 @@ type UpdateItemResponseMessages struct {
 }
 
 type UpdateItemResponseMessage struct {
-	types.ResponseMessage
-	Items           types.Items     `xml:"Items"`
+	ResponseMessage
+	Items           Items           `xml:"Items"`
 	ConflictResults ConflictResults `xml:"ConflictResults"`
 }
 type ConflictResults struct {
@@ -128,7 +126,7 @@ func (s Server) newUpdateItemReqForDelete(id, changeId string, conflictResolutio
 				SendMeetingInvitationsOrCancellations: "SendToAllAndSaveCopy",
 				ItemChanges: UpdateItemRequestItemChanges{
 					ItemChange: UpdateItemRequestItemChange{
-						ItemId: types.ItemId{
+						ItemId: ItemId{
 							Id:        id,
 							ChangeKey: changeId,
 						},
@@ -179,8 +177,8 @@ func NewUpdateItemReqForUpdate(id, changeId string, conflictResolution ConflictR
 	}
 
 	req := UpdateItemReq{
-		RequestEnvelope: types.DefaultRequestEnvelope,
-		Header:          types.DefaultRequestHeader,
+		RequestEnvelope: DefaultRequestEnvelope,
+		Header:          DefaultRequestHeader,
 		Body: UpdateItemRequestBody{
 			UpdateItem: UpdateItemRequestUpdateItem{
 				MessageDisposition:                    "SaveOnly",
@@ -188,7 +186,7 @@ func NewUpdateItemReqForUpdate(id, changeId string, conflictResolution ConflictR
 				SendMeetingInvitationsOrCancellations: "SendToAllAndSaveCopy",
 				ItemChanges: UpdateItemRequestItemChanges{
 					ItemChange: UpdateItemRequestItemChange{
-						ItemId: types.ItemId{
+						ItemId: ItemId{
 							Id:        id,
 							ChangeKey: changeId,
 						},
@@ -212,7 +210,7 @@ func NewUpdateItemReqForUpdate(id, changeId string, conflictResolution ConflictR
 									}},
 								{FieldURI: &FieldURI{FieldURI: "item:Body"},
 									CalendarItem: &UpdateItemRequestCalendarItem{
-										Body: &types.BodyContent{
+										Body: &BodyContent{
 											BodyType:    "HTML",
 											IsTruncated: false,
 											Content:     body,

@@ -1,4 +1,4 @@
-package types
+package ews
 
 type RequestHeader struct {
 	RequestServerVersion RequestServerVersion `xml:"t:RequestServerVersion"`

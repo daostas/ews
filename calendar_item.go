@@ -1,4 +1,4 @@
-package types
+package ews
 
 type CalendarItem struct {
 	ItemId                       ItemId          `xml:"ItemId"`

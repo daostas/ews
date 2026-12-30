@@ -1,4 +1,4 @@
-package types
+package ews
 
 type TimeWindow struct {
 	StartTime string `xml:"t:StartTime"`

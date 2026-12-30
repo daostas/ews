@@ -1,4 +1,4 @@
-package types
+package ews
 
 type Mailbox struct {
 	Name         string `xml:"Name,omitempty"`

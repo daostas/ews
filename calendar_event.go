@@ -1,4 +1,4 @@
-package types
+package ews
 
 type CalendarEvent struct {
 	StartTime            string               `xml:"StartTime"`

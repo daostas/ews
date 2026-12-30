@@ -1,4 +1,4 @@
-package types
+package ews
 
 type TimeZoneContext struct {
 	TimeZoneDefinition TimeZoneDefinition `xml:"t:TimeZoneDefinition"`
